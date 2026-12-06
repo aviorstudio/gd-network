@@ -9,7 +9,7 @@ fixture="$(mktemp -d)"
 trap 'rm -rf "$fixture"' EXIT
 
 test -f "$archive"
-python3 "$TOOLS_ROOT/helpers/addon-package.py" verify --manifest "$ROOT_DIR/package.files" --checksums "$archive.sha256" --archive "$archive"
+(cd "$ROOT_DIR" && akros package --verify-addon "$archive")
 
 addon_dir="$fixture/addons/@aviorstudio_gd-network"
 mkdir -p "$addon_dir"
@@ -45,7 +45,7 @@ func _initialize() -> void:
 	print("PACKAGED_SMOKE_REACHED")
 	quit(0)
 EOF
-python3 "$TOOLS_ROOT/helpers/godot-test.py" --project "$fixture" --program "$fixture/smoke.gd" --sentinel PACKAGED_SMOKE_REACHED --timeout 30
+akros godot test --project "$fixture" --script "$fixture/smoke.gd" --sentinel PACKAGED_SMOKE_REACHED --timeout 30
 
 cat > "$fixture/project.godot" <<'EOF'
 [application]
@@ -65,5 +65,6 @@ if grep -Eq '^\[autoload\]' "$fixture/project.godot"; then
     exit 1
 fi
 
+(cd "$ROOT_DIR" && akros package --verify-addon "$archive" --installed "$addon_dir")
 (cd "$addon_dir" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) | sha256sum | awk '{print $1}' > "$ROOT_DIR/dist/installed-tree.sha256"
 echo "PASS package_test enabled_restart=1 smoke=1 disabled_restart=1 consumer_config=preserved"
