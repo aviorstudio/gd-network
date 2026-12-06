@@ -3,8 +3,8 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 run_assertion() {
-    python3 "$TOOLS_ROOT/helpers/godot-test.py" --project "$SCRIPT_DIR/.." \
-        --program "$1" --sentinel "$2" --timeout "${3:-60}"
+    akros godot test --project "$SCRIPT_DIR/.." \
+        --script "$1" --sentinel "$2" --timeout "${3:-60}"
 }
 fixtures="$SCRIPT_DIR/gate_fixtures"
 controls=0

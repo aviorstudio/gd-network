@@ -15,7 +15,7 @@ done
 test -s "$port_file"
 export GD_NETWORK_TEST_PORT
 GD_NETWORK_TEST_PORT="$(<"$port_file")"
-python3 "$TOOLS_ROOT/helpers/godot-test.py" --project "$SCRIPT_DIR/.." --program "$SCRIPT_DIR/http_native_integration.gd" --sentinel "PASS gd-network http_native_integration" --timeout 30
+akros godot test --project "$SCRIPT_DIR/.." --script "$SCRIPT_DIR/http_native_integration.gd" --sentinel "PASS gd-network http_native_integration" --timeout 30
 python3 - "$target_file" <<'PYCODE'
 import json
 import sys

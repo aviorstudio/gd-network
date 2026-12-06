@@ -1,4 +1,4 @@
-<!-- Generated from private documentation source. Do not edit directly. Source SHA256: f20f98c327e44065521a3c32235c516a365e4b7af17d4ead847bb73d5a5314d3 -->
+<!-- Generated from private documentation source. Do not edit directly. Source SHA256: 1fdc790b739bd035287b96c60821f8dd010b290bf8ac2975ba7f1ce4e750cf60 -->
 
 # gd-network
 
@@ -108,16 +108,12 @@ See `LICENSE`.
 
 ## Contributor checks
 
-Install [mise](https://mise.jdx.dev/) and GNU Make, then run:
-
 ```sh
 mise run setup
 mise run build
 mise run test
 ```
 
-`mise.toml` pins SDK versions. `cookbook.toml` declares the addon package and its real tests; the canonical generated Mise task block uses an exact Cookbook revision from `nicodes/cookbook`. Setup installs the pinned editor, export templates and applicable dependencies. Build creates and verifies the closed addon archive; tests run source checks, native assertions, security checks and the declared packaged integration or browser checks. Packaged tests require the current verified build. Test commands do not run setup or rebuild the addon.
+Setup installs the locked editor, Web export templates, and Chromium. The complete test gate checks native HTTP behavior, the installed plug-in lifecycle, and a Web export with the locked Playwright SDK. The browser test uses a loopback fixture for redirect, capacity, and cancellation behavior.
 
-`mise run help` lists the available commands. Use `mise run test:lint`, `mise run test:unit`, `mise run test:integration` or `mise run test:security` for an individual group, `mise run fmt` for formatting, and `mise run clean` for declared generated files. Build and test evidence stays in `.artifacts/verification`.
-
-`mise run test:e2e` runs the browser acceptance gate using the caller-local, locked Playwright SDK and pinned Chromium installed by `mise run setup`.
+Use `mise run test:lint`, `mise run test:unit`, `mise run test:integration`, `mise run test:e2e`, or `mise run test:security` for focused checks. `mise run fmt` formats GDScript. `mise run clean` removes declared generated outputs.

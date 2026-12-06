@@ -4,6 +4,7 @@ set -euo pipefail
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ROOT_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
 GODOT="${GODOT_BIN:-godot}"
+(cd "$ROOT_DIR" && akros package --verify-addon "dist/@aviorstudio_gd-network.zip")
 fixture="$(mktemp -d)"
 port_file="$(mktemp)"
 rm -f "$port_file"
