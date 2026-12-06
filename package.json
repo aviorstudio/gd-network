@@ -5,6 +5,6 @@
     "test:web": "playwright test tests/web_transport.spec.js"
   },
   "devDependencies": {
-    "@playwright/test": "1.63.0"
+    "@playwright/test": "1.65.2"
   }
 }
