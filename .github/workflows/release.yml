@@ -135,7 +135,7 @@ jobs:
       - uses: ./.akros
         with:
           task: binary-only
-      - uses: aviorstudio/gdam-actions/publish@8ba1115d581b1cd154aa1c7ad8c8e22cd3b2910e
+      - uses: aviorstudio/gdam-actions/publish@a36b4d644e4adb0fb6801edf7811047639ee09ed
         with:
           tag: ${{ needs.identity.outputs.tag }}
           asset: ${{ needs.publish.outputs.asset }}
@@ -164,7 +164,7 @@ jobs:
           SHA256: ${{ inputs['retry-sha256'] }}
           GH_TOKEN: ${{ github.token }}
         run: akros release retry --tag-prefix 'v' --tag "$TAG" --sha256 "$SHA256" --addon '@aviorstudio_gd-network'
-      - uses: aviorstudio/gdam-actions/publish@8ba1115d581b1cd154aa1c7ad8c8e22cd3b2910e
+      - uses: aviorstudio/gdam-actions/publish@a36b4d644e4adb0fb6801edf7811047639ee09ed
         with:
           tag: ${{ steps.retry.outputs.tag }}
           asset: ${{ steps.retry.outputs.asset }}
