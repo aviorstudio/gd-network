@@ -7,14 +7,6 @@ on:
         type: choice
         default: patch
         options: [patch, minor, major]
-      retry-tag:
-        description: Existing release tag for a registry retry
-        type: string
-        default: ''
-      retry-sha256:
-        description: Exact SHA-256 of the existing release ZIP
-        type: string
-        default: ''
 permissions: {}
 
 concurrency:
@@ -23,7 +15,7 @@ concurrency:
 
 jobs:
   identity:
-    if: github.ref == 'refs/heads/main' && inputs['retry-tag'] == '' && inputs['retry-sha256'] == ''
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -100,10 +92,6 @@ jobs:
     permissions:
       contents: write
       attestations: read
-    outputs:
-      asset: ${{ steps.release.outputs.asset }}
-      sha256: ${{ steps.release.outputs.sha256 }}
-      commit: ${{ steps.release.outputs.commit }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -115,59 +103,7 @@ jobs:
         with:
           name: release-assets
           path: release-dist
-      - id: release
-        env:
+      - env:
           TAG: ${{ needs.identity.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
         run: akros release publish --tag "$TAG" --assets release-dist --addon '@aviorstudio_gd-network' --addon-checksum true
-
-  registry:
-    needs: [identity, publish]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    environment: 'release'
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: ./.akros
-        with:
-          task: binary-only
-      - uses: aviorstudio/gdam-actions/publish@8ba1115d581b1cd154aa1c7ad8c8e22cd3b2910e
-        with:
-          tag: ${{ needs.identity.outputs.tag }}
-          asset: ${{ needs.publish.outputs.asset }}
-          expected-sha256: ${{ needs.publish.outputs.sha256 }}
-          expected-commit: ${{ needs.publish.outputs.commit }}
-          api-key: ${{ secrets.GDAM_API_KEY }}
-
-  registry-retry:
-    if: github.ref == 'refs/heads/main' && (inputs['retry-tag'] != '' || inputs['retry-sha256'] != '')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    environment: 'release'
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: ./.akros
-        with:
-          task: binary-only
-      - id: retry
-        env:
-          TAG: ${{ inputs['retry-tag'] }}
-          SHA256: ${{ inputs['retry-sha256'] }}
-          GH_TOKEN: ${{ github.token }}
-        run: akros release retry --tag-prefix 'v' --tag "$TAG" --sha256 "$SHA256" --addon '@aviorstudio_gd-network'
-      - uses: aviorstudio/gdam-actions/publish@8ba1115d581b1cd154aa1c7ad8c8e22cd3b2910e
-        with:
-          tag: ${{ steps.retry.outputs.tag }}
-          asset: ${{ steps.retry.outputs.asset }}
-          expected-commit: ${{ steps.retry.outputs.commit }}
-          expected-sha256: ${{ steps.retry.outputs.sha256 }}
-          api-key: ${{ secrets.GDAM_API_KEY }}
