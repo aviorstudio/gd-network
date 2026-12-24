@@ -6,6 +6,12 @@ path = "addon"
 
 [workflows]
 ci = "godot-addon"
+merge = "ci"
+
+[workflows.release]
+kind = "godot-addon"
+addon = "@aviorstudio_gd-network"
+environment = "release"
 
 [merge]
 mode = "auto"
