@@ -13,6 +13,12 @@ kind = "godot-addon"
 addon = "@aviorstudio_gd-network"
 environment = "release"
 
+[workflows.security]
+kind = "godot-addon"
+daily_at_utc = "03:42"
+timeout_minutes = 60
+preparation = "mise-locked"
+
 [merge]
 mode = "auto"
 max_group_size = 10
